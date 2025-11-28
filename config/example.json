@@ -1,0 +1,18 @@
+{
+    "Telegram": {
+		"tgAPIkey": "xxx",
+		"tgChannel": "xxx"
+	},
+	"Search": {
+		"model": "v60",
+		"fuelType": "laddhybrid",
+		"yearMin": 0,
+		"yearMax": 0,
+		"priceMin": 0,
+		"priceMax": 450000,
+		"mileageMin": 0,
+		"mileageMax": 0,
+		"facility": "",
+		"toggles": "selekt"
+	}
+}

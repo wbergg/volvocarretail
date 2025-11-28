@@ -1,0 +1,4 @@
+log*
+test/
+config/config.json
+vehicle_hashes.json
