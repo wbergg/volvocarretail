@@ -68,15 +68,20 @@ func main() {
 		panic("Could not load config, check config/config.json")
 	}
 
-	channel, err := strconv.ParseInt(config.Telegram.TgChannel, 10, 64)
-	if err != nil {
-		log.Error(err)
-		panic("Could not convert Telegram channel to int64")
+	var channel int64
+	if !*debug_stdout {
+		channel, err = strconv.ParseInt(config.Telegram.TgChannel, 10, 64)
+		if err != nil {
+			log.Error(err)
+			panic("Could not convert Telegram channel to int64")
+		}
 	}
 
 	// Initiate telegram
 	tg := telegram.New(config.Telegram.TgAPIKey, channel, *debug_telegram, *debug_stdout)
-	tg.Init(*debug_telegram)
+	if !*debug_stdout {
+		tg.Init(*debug_telegram)
+	}
 
 	if *telegramTest {
 		tg.SendM("DEBUG: volvocarretail-bot test message")
@@ -119,15 +124,16 @@ func main() {
 	}
 
 	// Fetch the page
+	log.Infof("Fetching listing URL: %s", url)
 	response, err := http.Get(url)
 	if err != nil {
-		log.Fatalf("Failed to fetch URL: %v", err)
+		log.Fatalf("Failed to fetch URL %s: %v", url, err)
 	}
 	defer response.Body.Close()
 
 	// Check if the response status is OK
 	if response.StatusCode != http.StatusOK {
-		log.Fatalf("Failed to fetch URL: status code %d", response.StatusCode)
+		log.Fatalf("Failed to fetch URL %s: status code %d", url, response.StatusCode)
 	}
 
 	// Parse the HTML
@@ -159,7 +165,7 @@ func main() {
 		href, _ := item.Find(".details h2 a").Attr("href")
 
 		// Combine details to create a unique string
-		vehicleDetails := fmt.Sprintf("%s-%s-%s-%s", facility, vehicleName, vehicleVariant, description, year, mileage, price)
+		vehicleDetails := fmt.Sprintf("%s-%s-%s-%s-%s-%s-%s", facility, vehicleName, vehicleVariant, description, year, mileage, price)
 		vehicleHash := generateHash(vehicleDetails)
 
 		if _, exists := existingHashes[vehicleHash]; !exists {
@@ -169,15 +175,16 @@ func main() {
 			url = "https://www.volvocarretail.se" + href
 
 			// Fetch the page
+			log.Infof("Fetching vehicle URL: %s", url)
 			response, err = http.Get(url)
 			if err != nil {
-				log.Fatalf("Failed to fetch URL: %v", err)
+				log.Fatalf("Failed to fetch URL %s: %v", url, err)
 			}
 			defer response.Body.Close()
 
 			// Check if the response status is OK
 			if response.StatusCode != http.StatusOK {
-				log.Fatalf("Failed to fetch URL: status code %d", response.StatusCode)
+				log.Fatalf("Failed to fetch URL %s: status code %d", url, response.StatusCode)
 			}
 
 			// Parse the HTML
